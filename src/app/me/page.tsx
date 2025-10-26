@@ -1,7 +1,9 @@
+import Profile from "@/app/me/profile";
 import envConfig from "@/config";
 import { cookies } from "next/headers";
 
 export default async function MeProfile() {
+  
   const cookieStore = cookies();
   const sessionToken = cookieStore.get("sessionToken");
   const result = await fetch(
@@ -11,6 +13,7 @@ export default async function MeProfile() {
         "Content-Type": "application/json",
         Authorization: `Bearer ${sessionToken?.value}`,
       },
+      method: "GET",
     }
   ).then(async (res) => {
     const payload = await res.json();
@@ -27,6 +30,7 @@ export default async function MeProfile() {
     <div>
       <h1>Profile</h1>
       <div>Xin chào {result.payload.data.name}</div>
+      <Profile />
     </div>
   );
 }

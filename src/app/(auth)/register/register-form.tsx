@@ -18,11 +18,10 @@ import {
 } from "@/schemaValidations/auth.schema";
 import envConfig from "@/config";
 import { toast } from "sonner";
-import { redirect } from "next/dist/server/api-utils";
 import { useRouter } from "next/navigation";
 
 const RegisterForm = () => {
-  const router = useRouter(); 
+  const router = useRouter();
   const form = useForm<RegisterBodyType>({
     resolver: zodResolver(RegisterBody),
     defaultValues: {
@@ -32,7 +31,6 @@ const RegisterForm = () => {
       confirmPassword: "",
     },
   });
-
   // 2. Define a submit handler.
   async function onSubmit(values: RegisterBodyType) {
     console.log(envConfig.NEXT_PUBLIC_API_ENDPOINT, values, "value");
@@ -54,7 +52,7 @@ const RegisterForm = () => {
           throw res;
         }
         toast.success("Đăng ký thành công!");
-        router.push("/login"); 
+        router.push("/login");
       })
       .catch((error) => console.error("Fetch error:", error));
   }

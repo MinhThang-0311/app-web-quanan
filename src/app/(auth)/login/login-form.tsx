@@ -15,8 +15,11 @@ import { Input } from "@/components/ui/input";
 import { LoginBody, LoginBodyType } from "@/schemaValidations/auth.schema";
 import envConfig from "@/config";
 import { toast } from "sonner";
+import { useAppContext } from "@/app/AppProvider";
 
 const LoginForm = () => {
+  const {setSessionToken} = useAppContext();
+
   const form = useForm<LoginBodyType>({
     resolver: zodResolver(LoginBody),
     defaultValues: {
@@ -66,6 +69,7 @@ const LoginForm = () => {
         }
         return data;
       });
+      setSessionToken(resultFromNextServer.payload.data.token);
     } catch (error: any) {
       const errors = error.payload.errors as {
         field: string;
