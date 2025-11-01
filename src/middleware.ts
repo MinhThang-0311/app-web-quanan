@@ -1,5 +1,5 @@
-import router from "next/router";
 import { NextRequest, NextResponse } from "next/server";
+
 
 const privitePaths = ["/me"];
 const publicPaths = ["/login", "/register"];
@@ -18,5 +18,5 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 export const config = {
-  matcher: [...privitePaths, ...publicPaths],
+  matcher: ['/me', '/login', '/register'],
 };

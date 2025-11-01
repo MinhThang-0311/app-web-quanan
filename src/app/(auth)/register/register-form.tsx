@@ -19,8 +19,11 @@ import {
 import envConfig from "@/config";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import authApiRequests from "@/apiRequests/auth";
+import { useAppContext } from "@/app/AppProvider";
 
 const RegisterForm = () => {
+  const { setSessionToken } = useAppContext();
   const router = useRouter();
   const form = useForm<RegisterBodyType>({
     resolver: zodResolver(RegisterBody),
@@ -33,28 +36,38 @@ const RegisterForm = () => {
   });
   // 2. Define a submit handler.
   async function onSubmit(values: RegisterBodyType) {
-    console.log(envConfig.NEXT_PUBLIC_API_ENDPOINT, values, "value");
+    try {
+      console.log(values, "values");
 
-    const result = await fetch(
-      `${envConfig.NEXT_PUBLIC_API_ENDPOINT}/auth/register`,
-      {
-        body: JSON.stringify(values),
-        headers: {
-          "Content-Type": "application/json",
-        },
-        method: "POST",
+      const result = await authApiRequests.register(values);
+
+      toast.success("Đăng kí thành công!");
+      //lưu token mới lấy được từ next server
+      await authApiRequests.auth({
+        sessionToken: result.payload?.data.token,
+      });
+
+      setSessionToken(result.payload.data.token);
+
+      router.push("/me");
+    } catch (error: any) {
+      const errors = error.payload.payload.errors as {
+        field: string;
+        message: string;
+      }[];
+
+      const status = error.status as number;
+      if (status === 422) {
+        errors.forEach((error) => {
+          form.setError(error.field as "email" | "password", {
+            type: "server",
+            message: error.message,
+          });
+        });
+      } else {
+        toast.error(error.payload.message || "Đã có lỗi xảy ra!");
       }
-    )
-      .then((res) => {
-        console.log(res, "res");
-        if (!res.ok) {
-          toast.error("Đăng ký thất bại!");
-          throw res;
-        }
-        toast.success("Đăng ký thành công!");
-        router.push("/login");
-      })
-      .catch((error) => console.error("Fetch error:", error));
+    }
   }
 
   return (

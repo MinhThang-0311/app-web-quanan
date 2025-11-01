@@ -16,10 +16,13 @@ import { LoginBody, LoginBodyType } from "@/schemaValidations/auth.schema";
 import envConfig from "@/config";
 import { toast } from "sonner";
 import { useAppContext } from "@/app/AppProvider";
+import Http from "@/lib/http";
+import authApiRequests from "@/apiRequests/auth";
+import { useRouter } from "next/navigation";
 
 const LoginForm = () => {
-  const {setSessionToken} = useAppContext();
-
+  const { setSessionToken } = useAppContext();
+  const router = useRouter();
   const form = useForm<LoginBodyType>({
     resolver: zodResolver(LoginBody),
     defaultValues: {
@@ -31,45 +34,17 @@ const LoginForm = () => {
   // 2. Define a submit handler.
   async function onSubmit(values: LoginBodyType) {
     try {
-      const result = await fetch(
-        `${envConfig.NEXT_PUBLIC_API_ENDPOINT}/auth/login`,
-        {
-          body: JSON.stringify(values),
-          headers: {
-            "Content-Type": "application/json",
-          },
-          method: "POST",
-        }
-      ).then(async (res) => {
-        const payload = await res.json();
-        const data = {
-          status: res.status,
-          payload,
-        };
-        if (!res.ok) {
-          throw data;
-        }
-        return data;
-      });
+      const result = await authApiRequests.login(values);
+
       toast.success("Đăng nhập thành công!");
-      const resultFromNextServer = await fetch("/api/auth", {
-        method: "POST",
-        body: JSON.stringify(result),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }).then(async (res) => {
-        const payload = await res.json();
-        const data = {
-          status: res.status,
-          payload,
-        };
-        if (!res.ok) {
-          throw data;
-        }
-        return data;
+      //lưu token mới lấy được từ next server
+      await authApiRequests.auth({
+        sessionToken: result.payload?.data.token,
       });
-      setSessionToken(resultFromNextServer.payload.data.token);
+
+      setSessionToken(result.payload.data.token);
+
+      router.push("/me");
     } catch (error: any) {
       const errors = error.payload.errors as {
         field: string;

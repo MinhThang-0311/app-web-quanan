@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 export async function POST(request: Request) {
   const cookieStore = await cookies();
   const res = await request.json();
-  const sessionToken = res.payload?.data?.token;
+  const sessionToken = res.sessionToken as string;
   if (!sessionToken) {
     return Response.json(
       { message: "Không nhận được session token" },
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     path: "/",
     secure: process.env.NODE_ENV === "production",
   });
-  return Response.json(res.payload, {
+  return Response.json(res, {
     status: 200,
     // headers: {
     //   "Set-Cookie": `sessionToken=${sessionToken}; Path=/; HttpOnly`,
